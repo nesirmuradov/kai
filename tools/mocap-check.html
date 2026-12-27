@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mocap check</title>
+<script type="importmap">
+{ "imports": { "three": "../lib/three/three.module.js", "three/addons/": "../lib/three/addons/" } }
+</script>
+<style>body{background:#111;color:#ddd;font:12px/1.4 Menlo,monospace;margin:12px}</style>
+</head>
+<body>
+<pre id="out">loading…</pre>
+<script type="module">
+// Reads every FBX in the shared drop folder (games/mocaps) and reports what each clip does:
+// length, how far the hips travel, when the feet leave and touch the ground, and hand heights.
+import * as THREE from 'three';
+import { FBXLoader } from 'three/addons/loaders/FBXLoader.js';
+
+const DROP = '../../mocaps/';
+const html = await (await fetch(DROP, { cache: 'no-store' })).text();
+const files = [...html.matchAll(/href="([^"]+\.fbx)"/gi)].map((m) => decodeURIComponent(m[1]));
+const loader = new FBXLoader();
+const report = {};
+const P = new THREE.Vector3();
+
+for (const f of files) {
+  const obj = await loader.loadAsync(DROP + encodeURIComponent(f));
+  const clip = obj.animations[0];
+  const holder = new THREE.Group();
+  holder.add(obj);
+  const mixer = new THREE.AnimationMixer(obj);
+  mixer.clipAction(clip).play();
+  const bones = {};
+  obj.traverse((o) => { if (o.isBone) bones[o.name.replace('mixamorig', '')] = o; });
+  const rows = [];
+  for (let t = 0; t <= clip.duration + 1e-6; t += 1 / 30) {
+    mixer.setTime(t);
+    holder.updateMatrixWorld(true);
+    const g = (b) => bones[b].getWorldPosition(P).clone().multiplyScalar(0.01);
+    const hips = g('Hips');
+    const lt = g('LeftToeBase'), rt = g('RightToeBase'), lf = g('LeftFoot'), rf = g('RightFoot');
+    const lh = g('LeftHand'), rh = g('RightHand'), head = g('Head');
+    rows.push({ t, hips, footMin: Math.min(lt.y, rt.y, lf.y - 0.087, rf.y - 0.087), lh, rh, head, lt, rt, lf, rf });
+  }
+  const first = rows[0], last = rows[rows.length - 1];
+  const r3 = (v) => [v.x, v.y, v.z].map((n) => +n.toFixed(2));
+  // Airborne spans: lowest foot more than 6 cm above the clip's lowest foot.
+  const floor = Math.min(...rows.map((r) => r.footMin));
+  const air = [];
+  let start = null;
+  for (const r of rows) {
+    const up = r.footMin - floor > 0.06;
+    if (up && start === null) start = r.t;
+    if (!up && start !== null) { air.push([+start.toFixed(2), +r.t.toFixed(2)]); start = null; }
+  }
+  if (start !== null) air.push([+start.toFixed(2), +last.t.toFixed(2)]);
+  let hipsMinY = 9, hipsMaxY = -9;
+  for (const r of rows) { hipsMinY = Math.min(hipsMinY, r.hips.y); hipsMaxY = Math.max(hipsMaxY, r.hips.y); }
+  // Ground speed from a planted toe: how fast it slides back under the hips.
+  let sp = 0, spN = 0;
+  for (let i = 1; i < rows.length; i++) {
+    for (const k of ['lt', 'rt']) {
+      if (rows[i][k].y - floor < 0.03 && rows[i - 1][k].y - floor < 0.03) {
+        const relNow = rows[i][k].z - rows[i].hips.z, relPrev = rows[i - 1][k].z - rows[i - 1].hips.z;
+        sp += -(relNow - relPrev) * 30; spN++;
+      }
+    }
+  }
+  (window.__tl = window.__tl || {})[f] = rows.filter((_, i) => i % 3 === 0).map((r) => [+r.t.toFixed(2), +r.hips.y.toFixed(2), +r.footMin.toFixed(2), +(r.lf.z - r.hips.z).toFixed(2), +(r.rf.z - r.hips.z).toFixed(2), +r.lf.y.toFixed(2), +r.rf.y.toFixed(2), +r.head.y.toFixed(2)].join(' '));
+  report[f] = {
+    dur: +clip.duration.toFixed(2), frames: rows.length,
+    hipsFirst: r3(first.hips), hipsLast: r3(last.hips), hipsY: [+hipsMinY.toFixed(2), +hipsMaxY.toFixed(2)],
+    footFloor: +floor.toFixed(3), air,
+    plantedToeSpeed: spN ? +(sp / spN).toFixed(2) : null,
+    handsFirst: [r3(first.lh), r3(first.rh)], headFirst: r3(first.head),
+    handsLast: [r3(last.lh), r3(last.rh)], headLast: r3(last.head),
+  };
+}
+document.getElementById('out').textContent = JSON.stringify(report, null, 1);
+window.__report = report;
+</script>
+</body>
+</html>

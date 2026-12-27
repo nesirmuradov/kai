@@ -1,0 +1,16 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+const H = readFileSync('tools/checks/a3/helpers.js', 'utf8').replace("'installed';", "return 'installed';");
+const url = 'http://localhost:5310/kai-stunts/index.html?baked&area=3&test&noextras&nohazards&noentrances&bosshp=12';
+const setup = String.raw`const {g,tp,pos}=T; const A=g.area, L=A.L; g.manual=true; window.S={g,tp,A,L}; g.manualStep(1); g.hud.hint=0; return 'ok';`;
+const jobs = [{ url, wait: 9000 }, { js: H, after: 50 }, { js: setup, after: 50 }];
+const add = (name, js) => { jobs.push({ js, after: 300 }, { out: `design/area3-${name}.png` }); };
+const steps = (s) => `for(let i=0;i<Math.round(${s}*60);i++) g.manualStep(1/60);`;
+add('start', String.raw`const {g,tp}=window.S; tp(4.5,-4,0,Math.PI); ${steps(1.5)} return 'ok';`);
+add('alley-bounce', String.raw`const {g,tp}=window.S; tp(4.5,-3.6,0,Math.PI); g.hold('KeyW',true); let j=false; for(let i=0;i<200;i++){ const b=g.player.b; if(!j && -b.z>-1.9){ g.hold('Space',true); g.press('Space'); j=true; } g.manualStep(1/60); if(j && g.player.state==='air' && g.player.b.vy<1 && g.player.b.y>3.3) break; } g.hold('KeyW',false); g.hold('Space',false); g.hud.popups.length=0; return 'ok';`);
+add('boards', String.raw`const {g,tp}=window.S; tp(16.5,14.8,4.2,Math.PI); g.hold('KeyW',true); for(let i=0;i<200;i++){ g.manualStep(1/60); if(-g.player.b.z>21.2) break; } g.hold('KeyW',false); ${steps(0.9)} return 'ok';`);
+add('scaffold-fight', String.raw`const {g,tp,A}=window.S; tp(20,27.5,6.8,Math.PI); A.spawnGroup('scaffold'); ${steps(2.6)} g.press('KeyJ'); ${steps(0.25)} return 'ok';`);
+add('hotel', String.raw`const {g,tp,A}=window.S; for(const t of g.thugs){t.alive=false;t.state='gone';t.c.root.visible=false;} tp(-21,21,7,Math.PI); A.spawnGroup('hotel'); ${steps(2.2)} return 'ok';`);
+add('lift-ride', String.raw`const {g,tp,L}=window.S; for(const t of g.thugs){t.alive=false;t.state='gone';t.c.root.visible=false;} g.dyn.unlock(L.lift); window.S.A.spawnLeung=()=>{}; tp(0,43.5,12,Math.PI); ${steps(3.4)} return 'ok';`);
+add('leung-fight', String.raw`const {g,tp,A,L}=window.S; delete A.spawnLeung; A.spawnLeung(); tp(0,50.5,16.5,Math.PI); ${steps(1.0)} const Lg=A.leung; Lg.hp=7; for(let i=0;i<60*6;i++){ g.player.invuln=1; g.player.hp=100; g.manualStep(1/60); if(Lg.state==='leapWind'||Lg.state==='leap') break; } return 'ok';`);
+add('the-end', String.raw`const {g,tp,A}=window.S; const Lg=A.leung; Lg.takeHit(g.player,{dmg:99,heavy:true}); ${steps(1.5)} tp(A.reel.x,-A.reel.z,16.5,Math.PI); ${steps(0.3)} g.press('KeyE'); ${steps(0.2)} return 'ok';`);
+writeFileSync('tools/checks/a3/design.json', JSON.stringify(jobs));

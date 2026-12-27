@@ -1,0 +1,76 @@
+PASS A -> road at E -1 (walk -0.15)
+PASS Road -> M1 plaza fight space at (-26,-6)
+PASS M1 -> back east to (4,-3)
+PASS Road -> X02 pavement beside the fruit stall (step +0.15)
+PASS X02 -> X17 from west: replaced by two hops. X02 -> step crate (jump +0.7)
+PASS step crate -> X17 fruit stall (jump +0.6)
+PASS X17 -> X16 awning (+0.85) -> bounce -> X13 roof (+1.45)
+PASS X13 -> M2 catwalk (walk +0.15)
+PASS M2 -> M3 catwalk east
+PASS M3 -> M4 unloading deck (drop -1.85)
+PASS M4 -> M1 market floor (drop -1.9)
+PASS (23,11) -> C2 market checkpoint spot (walk)
+PASS G1 market gate -> C3 (walk -0.15)
+PASS C3 saved on first crossing
+PASS C3 -> (0,30) -> (-11,31.5) walk
+PASS Y1 -> Y2 east face (ledge grab +2.6)
+PASS Y2 -> R1 via L4 (ladder +3.8)
+PASS R1 -> R2 west at N 36 (jump, gap 2)
+PASS R2 -> R3 (+0.7) -> bounce -> R4 (+2.0)
+PASS R4 -> R6 east at N 48 (ledge grab +2.2)
+PASS R6 -> R7 south at E -16 (jump -0.9, gap 2)
+PASS Relay refuses hits before the sentries are beaten
+PASS Smash relay Q (L5 drops, Bruiser group spawns)
+PASS R7 -> Y1 (L5 cannot be mounted from the top: a 10.4 m drop instead)
+PASS Y1 -> R7 up L5 after the relay (ladder +10.4)
+PASS Bruiser down opens G3 and drops the reel
+PASS Walk to the reel and collect it
+PASS (3,50) -> G3 -> Z exit
+PASS S1: P2 -> P7 booth south lip (ledge grab +2.4)
+PASS S1 collected
+PASS S2: L1 -> X06 (ladder +3.15)
+PASS S2: X06 -> X07 via L2 (ladder +3.2)
+PASS S2: X07 -> X05 roof via L3 (ladder +3.25)
+PASS S2 collected (roof NE corner)
+PASS S3: X17 -> X16 -> bounce -> X13
+PASS S3 collected (between hut and tank)
+PASS S4: X12 -> X19 container south edge (ledge grab +2.6)
+PASS S4: X19 -> X20 annex at E 5 (ledge grab +2.25 over a 1.4 m gap)
+PASS S4 collected
+PASS S5: west mouth -> east mouth under M14 (slide)
+PASS S5: D3 bun in the nook
+PASS S5 collected
+PASS S5: slide back out west (restart from the nook side)
+PASS S6: Y1 -> Y3 south lip (ledge grab +2.6)
+PASS S6: Y3 -> Y4 south lip (ledge grab +2.6)
+PASS S6 collected
+PASS S8: R4 -> R5 lift house south lip (ledge grab +2.5)
+PASS S8 collected
+PASS D4 roof bun
+PASS Start: only the plaza pair exists
+PASS Encounters locked in order (market empty before M1, gate shut)
+PASS M1 done -> market trio spawns
+PASS M2 done -> M20 and M21 open, C2 saved, sentries spawn
+PASS Loop: G1 -> N 28.5 west -> south through G2 (M21)
+PASS Loop: west at N 14 -> south at E -1 through the paifang
+PASS Ground approach: N -1 east to E 24, north to C2
+PASS Losing all health -> back to the last checkpoint (C3, passed on the loop), takes +1, full health
+PASS Falling out of the world -> back to C3, takes +1
+PASS M3 sentries done -> relay armed
+PASS Relay smashed -> L5 down, Bruiser + 2 helpers, boss music asked
+PASS Bruiser: 1.18x, 6 HP, IRON VEST
+PASS M4 holds until Kai comes down
+PASS Bruiser takes a kick (2 dmg) and stays up
+PASS Bruiser punches Kai hard (18)
+PASS Bruiser down -> reel drops, G3 opens, music back to backstreets
+PASS Never more than 3 thugs fighting at once
+PASS Exit refused without the reel
+PASS Exit with the reel -> AREA 1 CLEAR, wrap music
+PASS D1: smash P8 crate -> bun appears -> heals
+PASS D2: smash Y7 crate -> bun
+PASS D4: roof bun
+PASS No early yard: M6 -> M16 ice house is not grabbable
+PASS Optional lap: R7 -> R1 running drop (gap 1.8, -4)
+PASS No early yard: annex roof -> shut return gate M21 is blocked
+PASS S7: wall-kick shaft Y5/Y6 to the top of Y5 (+6)
+PASS S7 collected

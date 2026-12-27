@@ -1,0 +1,12 @@
+import { readFileSync, writeFileSync } from 'node:fs';
+const H = readFileSync(new URL('./helpers.js', import.meta.url), 'utf8');
+const base = 'http://localhost:5310/kai-stunts/index.html?area=lab&test&baked';
+const X = readFileSync(new URL('./mklab.mjs', import.meta.url), 'utf8').match(/const X = String.raw`([\s\S]*?)`;/)[1];
+const J = [];
+const load = (u = base) => J.push({ url: u, wait: 7000 }, { js: H, after: 50 }, { js: X, after: 50 });
+const shot = (js, name, after = 400) => J.push({ js, after }, { out: `tools/checks/s2/${name}.png` });
+load();
+shot(`const {g,tp,st}=T; const red=T.th('red'); T.off([red]); T.place(red,-23,33.2,0,Math.PI); tp(-23,32.0,0,Math.PI); red.setState('circle'); red.cool=9; g.press('KeyK'); T.until(()=>!!red.ringOut,3); st(0.05); g.area.msg=null; return [red.state, red.ringOut];`, 'ringout-water2', 120);
+load(base.replace('area=lab', 'area=lab&boss&bosshp=9'));
+shot(`const {g,tp,st}=T; const B=g.thugs.find(t=>t.isLeung); for(const t of g.thugs) if(!t.isLeung){t.alive=false;t.state='gone';t.c.root.visible=false;} g.player.invuln=99; B.takeHit(g.player,{dmg:3}); st(1.6); T.until(()=>B.phase===2,3); T.until(()=>B.state==='circle',3); for(const h of B.helpers){h.cool=99; T.place(h, h.b.x*0.6, -h.b.z-1.5, 0, 0);} st(2.5); tp(-3.5,55.5,0,Math.PI); T.place(B,1.5,57.5,0,-Math.PI/2); B.cool=0; T.until(()=>B.state==='leap',4); Object.assign(g.player.b,{x:B.leap.x1+2.3}); T.until(()=>!!B.shock && B.shock.t>0.26,2); g.hud.popups.length=0; g.hud.toast=null; g.area.msg=null; return [B.phase, B.ring.visible];`, 'leung-wave2', 80);
+writeFileSync(new URL('./shots2.json', import.meta.url), JSON.stringify(J));

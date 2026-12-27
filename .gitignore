@@ -1,0 +1,11 @@
+.DS_Store
+node_modules/
+*.log
+.shots/
+dist/
+*.zip
+tools/checks/**/*.json
+tools/checks/**/*.png
+tools/checks/**/*.err
+tools/checks/**/*.log
+tools/checks/last-run.txt

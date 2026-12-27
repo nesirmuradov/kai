@@ -1,0 +1,15 @@
+c01-yard-E35
+c02-yard-E30
+c03-L1-ladder
+c04-fire-escape-P1
+c05-alley-behind-shop
+c06-X19-top
+c07-X21-shed-north
+c08-booth
+c09-east-of-deck
+c10-behind-noodles
+c11-Y2-east-face
+c12-R7-slot
+c13-L5-base
+c14-yard-north-Y4
+c15-exit-lane

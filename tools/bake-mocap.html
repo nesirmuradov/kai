@@ -1,0 +1,20 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Bake mocap</title>
+<script type="importmap">
+{ "imports": { "three": "../lib/three/three.module.js", "three/addons/": "../lib/three/addons/" } }
+</script>
+</head>
+<body>
+<script type="module">
+// Packs the clips listed in assets/mocap/manifest.json into assets/mocap/clips.json (run tools/bake-mocap.sh).
+import { loadMocapLibrary, bakeLibrary } from '../src/anim/mocap.js';
+window.__bake = async () => {
+  const lib = await loadMocapLibrary(null, '../assets/mocap/', null, { fbxOnly: true });
+  return JSON.stringify(bakeLibrary(lib));
+};
+</script>
+</body>
+</html>

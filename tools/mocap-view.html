@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Mocap view</title>
+<script type="importmap">
+{ "imports": { "three": "../lib/three/three.module.js", "three/addons/": "../lib/three/addons/" } }
+</script>
+<style>
+  body { background: #111; color: #ddd; font: 12px/1.4 Menlo, monospace; margin: 0; }
+  #wrap { display: flex; gap: 8px; padding: 8px; }
+  canvas { background: #1b2430; }
+  pre { margin: 8px; white-space: pre-wrap; }
+</style>
+</head>
+<body>
+<div id="wrap"></div>
+<pre id="out">loading…</pre>
+<script type="module">
+import * as THREE from 'three';
+import { loadMocapLibrary, analyzeStrikes, restJoints, boneName } from '../src/anim/mocap.js';
+
+const lib = await loadMocapLibrary('../assets/mocap/');
+const rest = restJoints(lib.template);
+const fmt = (v) => [v.x, v.y, v.z].map((n) => +n.toFixed(1));
+const info = {
+  clips: Object.fromEntries(Object.entries(lib.clips).map(([k, c]) => [k, { dur: +c.duration.toFixed(3), tracks: c.tracks.length }])),
+  rest: Object.fromEntries(['Hips', 'Head', 'HeadTop_End', 'LeftArm', 'LeftForeArm', 'LeftHand', 'RightHand', 'LeftUpLeg', 'LeftLeg', 'LeftFoot', 'LeftToeBase', 'LeftToe_End'].map((b) => [b, fmt(rest[b])])),
+  punch: analyzeStrikes(lib.template, lib.clips.punch, ['LeftHand', 'RightHand']).strikes,
+  martelo: analyzeStrikes(lib.template, lib.clips.martelo, ['LeftFoot', 'RightFoot', 'LeftToeBase', 'RightToeBase']).strikes,
+};
+document.getElementById('out').textContent = JSON.stringify(info, null, 1);
+window.__info = info;
+
+// Two views: the game's high 3/4 camera, and a side view.
+const views = [];
+for (const kind of ['game', 'side']) {
+  const r = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true });
+  r.setSize(420, 420);
+  document.getElementById('wrap').appendChild(r.domElement);
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0x1b2430);
+  const grid = new THREE.GridHelper(4, 8, 0x556677, 0x334455);
+  scene.add(grid);
+  const holder = new THREE.Group();
+  const rig = lib.template.clone(true);
+  holder.add(rig);
+  holder.scale.setScalar(0.01);
+  scene.add(holder);
+  const helper = new THREE.SkeletonHelper(rig);
+  helper.material.linewidth = 2;
+  scene.add(helper);
+  const cam = new THREE.PerspectiveCamera(48, 1, 0.05, 50);
+  if (kind === 'game') {
+    // ~39 deg down, looking north (-Z); the character faces +Z (toward camera) at yaw 0.
+    cam.position.set(0, 3.9, 4.8);
+    cam.lookAt(0, 0.9, 0);
+  } else {
+    cam.position.set(3.6, 1.1, 0.6);
+    cam.lookAt(0, 0.9, 0.6);
+  }
+  const mixer = new THREE.AnimationMixer(holder);
+  views.push({ r, scene, cam, mixer, holder, rig });
+}
+
+window.show = (clipKey, t, yaw = 0) => {
+  for (const v of views) {
+    v.mixer.stopAllAction();
+    v.holder.rotation.y = yaw;
+    if (clipKey) {
+      const a = v.mixer.clipAction(lib.clips[clipKey]);
+      a.play();
+      v.mixer.setTime(t);
+    } else {
+      // rest pose
+      const fresh = lib.template.clone(true);
+      v.rig.traverse((o) => {
+        if (!o.isBone) return;
+        const src = fresh.getObjectByName(o.name);
+        o.position.copy(src.position);
+        o.quaternion.copy(src.quaternion);
+      });
+    }
+    v.holder.updateMatrixWorld(true);
+    v.r.render(v.scene, v.cam);
+  }
+  return true;
+};
+window.show(null, 0);
+</script>
+</body>
+</html>
